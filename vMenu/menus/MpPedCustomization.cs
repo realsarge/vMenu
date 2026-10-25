@@ -46,7 +46,6 @@ namespace vMenuClient.menus
         private static readonly int[] FitExportComponentIds = { 1, 3, 4, 5, 6, 7, 8, 9, 10, 11 };
         private static readonly int[] FitExportPropIds = { 0, 1, 2, 6, 7 };
         private static ServerFitPresetConfigFile serverFitPresets = new ServerFitPresetConfigFile();
-        private static bool requestedServerFitPresets;
 
         // Variables
         private Menu menu;
@@ -191,7 +190,6 @@ namespace vMenuClient.menus
                 serverFitPresets = new ServerFitPresetConfigFile();
             }
 
-            requestedServerFitPresets = false;
             MainMenu.MpPedCustomizationMenu?.HandleServerFitPresetsUpdated();
         }
 
@@ -209,17 +207,6 @@ namespace vMenuClient.menus
         {
             return (folders ?? Enumerable.Empty<ServerFitPresetFolder>())
                 .Sum(folder => (folder.presets?.Count ?? 0) + CountServerFitPresets(folder.folders));
-        }
-
-        private static void RequestServerFitPresets()
-        {
-            if (requestedServerFitPresets)
-            {
-                return;
-            }
-
-            requestedServerFitPresets = true;
-            TriggerServerEvent("vMenu:RequestFitPresets");
         }
 
         private static string GetFitPresetModelName(uint modelHash)
@@ -330,10 +317,6 @@ namespace vMenuClient.menus
             }
 
             var totalConfiguredPresets = CountServerFitPresets(serverFitPresets);
-            if (totalConfiguredPresets == 0)
-            {
-                RequestServerFitPresets();
-            }
 
             var currentModelHash = currentCharacter.ModelHash != 0 ? currentCharacter.ModelHash : (uint)GetEntityModel(Game.PlayerPed.Handle);
             var visiblePresetCount = PopulateFitPresetMenu(fitPresetsMenu, serverFitPresets.presets, serverFitPresets.folders, currentModelHash, "");
@@ -863,8 +846,6 @@ namespace vMenuClient.menus
 
             }
             #endregion
-
-            RefreshFitPresetsMenu();
 
             #region face features menu
             foreach (MenuSliderItem item in faceShapeMenu.GetMenuItems())
@@ -1421,7 +1402,6 @@ namespace vMenuClient.menus
             createCharacterMenu.AddMenuItem(tattoosButton);
             createCharacterMenu.AddMenuItem(clothesButton);
             createCharacterMenu.AddMenuItem(propsButton);
-            createCharacterMenu.AddMenuItem(applyFitPresetMainButton);
             createCharacterMenu.AddMenuItem(faceExpressionList);
             createCharacterMenu.AddMenuItem(categoryBtn);
             createCharacterMenu.AddMenuItem(copyFitCodeButton);
@@ -1434,10 +1414,7 @@ namespace vMenuClient.menus
             MenuController.BindMenuItem(createCharacterMenu, tattoosMenu, tattoosButton);
             MenuController.BindMenuItem(createCharacterMenu, clothesMenu, clothesButton);
             MenuController.BindMenuItem(createCharacterMenu, propsMenu, propsButton);
-            MenuController.BindMenuItem(createCharacterMenu, fitPresetsMenu, applyFitPresetMainButton);
 
-            createCharacterMenu.OnMenuOpen += _ => RefreshFitPresetsMenu();
-            fitPresetsMenu.OnMenuOpen += _ => RefreshFitPresetsMenu();
             fitPresetsMenu.OnItemSelect += (_, item, __) =>
             {
                 if (item.ItemData is ServerFitPreset preset)
@@ -2354,7 +2331,7 @@ namespace vMenuClient.menus
 
                     currentCharacter.FacialExpression = facial_expressions[_facialExpressionSelection];
 
-                    ((MenuListItem)createCharacterMenu.GetMenuItems()[7]).ListIndex = _facialExpressionSelection;
+                    faceExpressionList.ListIndex = _facialExpressionSelection;
 
                     SetPlayerClothing();
                 }

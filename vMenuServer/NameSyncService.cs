@@ -64,7 +64,9 @@ namespace vMenuServer
         private IdentitySnapshot ReadIdentity(Player player)
         {
             var sid = int.Parse(player.Handle);
-            var fingerprint = string.Join("\n", player.Identifiers.Select(id => id.ToLowerInvariant()).OrderBy(id => id));
+            // Native identifier slots can disappear during connection/drop transitions.
+            var fingerprint = string.Join("\n", player.Identifiers.Where(id => !string.IsNullOrEmpty(id))
+                .Select(id => id.ToLowerInvariant()).OrderBy(id => id));
             if (!_sessions.TryGetValue(sid, out var oldSession) || oldSession != fingerprint)
             {
                 _lastKnown.Remove(sid);
@@ -170,7 +172,7 @@ namespace vMenuServer
         {
             var result = new Dictionary<string, IDictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
             foreach (var player in Players.Where(p => !IsHidden(p)))
-                foreach (var id in player.Identifiers.Where(id => id.StartsWith("steam:", StringComparison.OrdinalIgnoreCase)))
+                foreach (var id in player.Identifiers.Where(id => !string.IsNullOrEmpty(id) && id.StartsWith("steam:", StringComparison.OrdinalIgnoreCase)))
                     result[id] = GetFullInfoBySteam(id);
             return result;
         }

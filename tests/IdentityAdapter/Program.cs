@@ -61,6 +61,16 @@ public static class Program
         var full = ((Func<IDictionary<string, IDictionary<string, string>>>)service.Exports.Functions["GetAllFullInfo"])();
         Equal(1, full.Count, "full-info hidden filtering");
         Equal("-1234", full["steam:qa"]["rating"], "full-info structured rating");
+        qa.Identifiers = new[] { null, "license:qa", "", "STEAM:QA", null };
+        Refresh();
+        Equal("QA Name #22 [D] | -1,234", Names()[17], "null native identifier slots do not abort refresh");
+        Equal("QA Name #22 [D] | -1,234", BySteam("steam:qa"), "null identifier slots allow Steam lookup");
+        full = ((Func<IDictionary<string, IDictionary<string, string>>>)service.Exports.Functions["GetAllFullInfo"])();
+        Equal(1, full.Count, "full-info ignores null identifier slots");
+        provider.Down = true;
+        Refresh();
+        Equal("QA Name #22 [D] | -1,234", Names()[17], "null slots preserve session fingerprint and last-known identity");
+        provider.Down = false;
         ((Action<Player>)service.EventHandlers["vMenu:RequestNameMap"])(qa);
         var info = qa.Events.Last(e => e.Name == "vMenu:PlayerInfoMapUpdated").Payload;
         ((Action<object>)client.EventHandlers["vMenu:PlayerInfoMapUpdated"])(info);
