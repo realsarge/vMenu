@@ -339,7 +339,8 @@ namespace vMenuClient
             // Clear all previous pause menu info/brief messages on resource start.
             ClearBrief();
 
-            if (GlobalState.Get("vmenu_onesync") ?? false)
+            // Upstream #586: avoid the legacy Mono runtime's dynamic bool binder.
+            if (GlobalState.Get("vmenu_onesync") is bool oneSync && oneSync)
             {
                 PlayersList = new InfinityPlayerList(Players);
             }
