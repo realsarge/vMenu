@@ -29,44 +29,6 @@ namespace vMenuClient
         Task WaitRequested();
     }
 
-    public static class HiddenPlayers
-    {
-        private static readonly HashSet<int> serverIds = new();
-
-        public static event Action OnUpdated;
-
-        public static bool IsHidden(int serverId)
-        {
-            return serverIds.Contains(serverId);
-        }
-
-        public static void SetServerIds(IEnumerable<int> hiddenServerIds)
-        {
-            var nextServerIds = new HashSet<int>();
-
-            foreach (var serverId in hiddenServerIds ?? Array.Empty<int>())
-            {
-                if (serverId > 0)
-                {
-                    nextServerIds.Add(serverId);
-                }
-            }
-
-            if (serverIds.SetEquals(nextServerIds))
-            {
-                return;
-            }
-
-            serverIds.Clear();
-            foreach (var serverId in nextServerIds)
-            {
-                serverIds.Add(serverId);
-            }
-
-            OnUpdated?.Invoke();
-        }
-    }
-
     public class NativePlayer : IPlayer
     {
         private readonly Player player;

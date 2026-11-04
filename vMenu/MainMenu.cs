@@ -345,9 +345,31 @@ namespace vMenuClient
             }
 
             TriggerServerEvent("vMenu:RequestHiddenPlayers");
+            if (GetConvar("code6:environment", "prod") == "dev" && GetResourceState("qlm_fakeeyes") == "started")
+            {
+                TriggerServerEvent("qlm_fakeeyes:requestSync");
+            }
         }
 
         #region Infinity bits
+        [EventHandler("qlm_fakeeyes:snapshot")]
+        public void ReceivedEventVisibility(IList<object> hiddenServerIds)
+        {
+            if (GetConvar("code6:environment", "prod") != "dev" || GetResourceState("qlm_fakeeyes") != "started") return;
+            var ids = new List<int>();
+            foreach (var value in hiddenServerIds ?? new List<object>())
+            {
+                if (int.TryParse(value?.ToString(), out var id) && id > 0) ids.Add(id);
+            }
+            HiddenPlayers.SetEventServerIds(ids);
+        }
+
+        [EventHandler("onClientResourceStop")]
+        public void EventVisibilityStopped(string resource)
+        {
+            if (resource == "qlm_fakeeyes") HiddenPlayers.SetEventServerIds(Array.Empty<int>());
+        }
+
         [EventHandler("vMenu:ReceivePlayerList")]
         public void ReceivedPlayerList(IList<object> players)
         {
