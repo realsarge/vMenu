@@ -2177,8 +2177,10 @@ namespace vMenuClient.menus
                 }
                 else if (item == categoryBtn)
                 {
-                    List<string> categoryNames = categoryBtn.ItemData.Item1;
-                    List<MenuItem.Icon> categoryIcons = categoryBtn.ItemData.Item2;
+                    // ItemData is dynamic; cast through object to avoid the Mono runtime binder.
+                    var categories = (Tuple<List<string>, List<MenuItem.Icon>>)(object)categoryBtn.ItemData;
+                    List<string> categoryNames = categories.Item1;
+                    List<MenuItem.Icon> categoryIcons = categories.Item2;
                     currentCharacter.Category = categoryNames[newListIndex];
                     categoryBtn.RightIcon = categoryIcons[newListIndex];
                 }
@@ -3058,7 +3060,7 @@ namespace vMenuClient.menus
             };
 
             // Update category preview icon
-            manageSavedCharacterMenu.OnListIndexChange += (_, listItem, _, newSelectionIndex, _) => listItem.RightIcon = listItem.ItemData[newSelectionIndex];
+            manageSavedCharacterMenu.OnListIndexChange += (_, listItem, _, newSelectionIndex, _) => listItem.RightIcon = ((List<MenuItem.Icon>)(object)listItem.ItemData)[newSelectionIndex];
 
             // Update character's category
             manageSavedCharacterMenu.OnListItemSelect += async (_, listItem, listIndex, _) =>
@@ -3136,7 +3138,7 @@ namespace vMenuClient.menus
             savedCharactersMenu.OnItemSelect += async (sender, item, index) =>
             {
                 // Create new category
-                if (item.ItemData is not MpCharacterCategory)
+                if (item.ItemData is not MpCharacterCategory selectedCategory)
                 {
                     var name = await GetUserInput(windowTitle: "Enter a category name.", maxInputLength: 30);
                     if (string.IsNullOrEmpty(name) || name.ToLower() == "uncategorized" || name.ToLower() == "create new")
@@ -3173,7 +3175,7 @@ namespace vMenuClient.menus
                 // Select an old category
                 else
                 {
-                    currentCategory = item.ItemData;
+                    currentCategory = selectedCategory;
                 }
 
                 bool isUncategorized = currentCategory.Name == "Uncategorized";
@@ -3295,7 +3297,7 @@ namespace vMenuClient.menus
                 }
 
                 // Only show preview for ped items, not menu items
-                if (newItem.ItemData == null)
+                if (newItem.ItemData is null)
                 {
                     return;
                 }
