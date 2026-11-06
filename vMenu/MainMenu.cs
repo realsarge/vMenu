@@ -346,7 +346,7 @@ namespace vMenuClient
             }
 
             TriggerServerEvent("vMenu:RequestHiddenPlayers");
-            if (GetConvar("code6:environment", "prod") == "dev" && GetResourceState("qlm_fakeeyes") == "started")
+            if (GetResourceState("qlm_fakeeyes") == "started")
             {
                 TriggerServerEvent("qlm_fakeeyes:requestSync");
             }
@@ -356,7 +356,7 @@ namespace vMenuClient
         [EventHandler("qlm_fakeeyes:snapshot")]
         public void ReceivedEventVisibility(IList<object> hiddenServerIds)
         {
-            if (GetConvar("code6:environment", "prod") != "dev" || GetResourceState("qlm_fakeeyes") != "started") return;
+            if (GetResourceState("qlm_fakeeyes") != "started") return;
             var ids = new List<int>();
             foreach (var value in hiddenServerIds ?? new List<object>())
             {
