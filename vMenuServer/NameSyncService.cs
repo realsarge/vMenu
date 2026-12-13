@@ -124,7 +124,7 @@ namespace vMenuServer
             if (!identity.resolved) return name;
             var markers = new[] { "", "[D]", "[S1]", "[S2]", "[L]" };
             if (identity.boosty_level >= 1 && identity.boosty_level <= 4) name += " " + markers[identity.boosty_level];
-            return name + " | " + Math.Floor(identity.rating + 0.5).ToString("#,0", CultureInfo.InvariantCulture);
+            return name;
         }
 
         public static string GetPlayerDisplayName(Player player)
