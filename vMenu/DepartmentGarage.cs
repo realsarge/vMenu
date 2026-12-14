@@ -39,7 +39,7 @@ namespace vMenuClient
         {
             var result = await Request(model.ToString(System.Globalization.CultureInfo.InvariantCulture));
             if (result == "allow") return true;
-            Notify.Alert(result == null ? "Гараж не отвечает. Повторите попытку." : "Нет доступа к этой машине в текущем департаменте.");
+            Notify.Alert(GarageDenial.Explain(result));
             return false;
         }
 
@@ -57,10 +57,10 @@ namespace vMenuClient
             MenuController.AddSubmenu(parent, menu);
             MenuController.BindMenuItem(parent, menu, button);
             var generation = 0;
-            void Status(string message)
+            void Status(string message, string description = "")
             {
                 menu.ClearMenuItems();
-                menu.AddMenuItem(new MenuItem(message) { Enabled = false });
+                menu.AddMenuItem(new MenuItem(message, description) { Enabled = false });
                 menu.RefreshIndex();
             }
             Status("Загружаем гараж…");
@@ -70,11 +70,11 @@ namespace vMenuClient
                 Status("Загружаем гараж…");
                 var reply = await Request("list");
                 if (ticket != generation) return;
-                if (reply == null || !reply.StartsWith("[")) { Status("Гараж недоступен"); return; }
+                if (reply == null || !reply.StartsWith("[")) { Status("Гараж недоступен", GarageDenial.Explain(reply)); return; }
                 List<VehicleRow> cars;
                 try { cars = JsonConvert.DeserializeObject<List<VehicleRow>>(reply); }
                 catch (JsonException) { Status("Гараж недоступен"); return; }
-                if (cars == null || cars.Count == 0) { Status("Нет доступных машин"); return; }
+                if (cars == null || cars.Count == 0) { Status("Нет доступного транспорта", "Проверьте роль, условия и срок аренды в гараже Game Center."); return; }
                 menu.ClearMenuItems();
                 foreach (var car in cars)
                 {
