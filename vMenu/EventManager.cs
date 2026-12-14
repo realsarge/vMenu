@@ -37,6 +37,7 @@ namespace vMenuClient
         /// </summary>
         public EventManager()
         {
+            EventHandlers.Add("code6_selfmanage:garageReply", new Action<string, string>(DepartmentGarage.Reply));
             // Add event handlers.
             EventHandlers.Add("vMenu:SetAddons", new Action(SetConfigOptions)); // DEPRECATED: Backwards-compatible event handler; use 'vMenu:SetConfigOptions' instead
             EventHandlers.Add("vMenu:SetConfigOptions", new Action(SetConfigOptions));

@@ -1278,7 +1278,12 @@ namespace vMenuClient
                 }
             }
 
-            Log("Spawning of vehicle is NOT cancelled, if this model is invalid then there's something wrong.");
+            // Covers add-ons, saved vehicles, typed model names and the entity spawner.
+            if (!await DepartmentGarage.CanSpawn(vehicleHash))
+            {
+                SetModelAsNoLongerNeeded(vehicleHash);
+                return 0;
+            }
 
             // Get the heading & position for where the vehicle should be spawned.
             var pos = new Vector3(x, y, z);

@@ -44,6 +44,11 @@ namespace vMenuClient.menus
             #endregion
 
             #region addon cars menu
+            if (IsAllowed(Permission.VSAddon))
+            {
+                DepartmentGarage.Attach(menu, model => SpawnVehicle(model, SpawnInVehicle, ReplaceVehicle,
+                    false, new VehicleInfo()));
+            }
             // Vehicle Addons List
             var addonCarsMenu = new Menu("Addon Vehicles", "Spawn An Addon Vehicle");
             var addonCarsBtn = new MenuItem("Addon Vehicles", "A list of addon vehicles available on this server.") { Label = "→→→" };
