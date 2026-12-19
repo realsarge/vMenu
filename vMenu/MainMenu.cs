@@ -67,14 +67,6 @@ namespace vMenuClient
         #endregion
 
         private static Func<int,bool> freeCameraActive = _ => false;
-        internal static bool CanSeeFreeCameraBadge { get; private set; }
-
-        [EventHandler("code6_gm:cameraBadgeAccess")]
-        private void OnCameraBadgeAccess(bool allowed)
-        {
-            CanSeeFreeCameraBadge = allowed;
-        }
-
         internal static bool IsPlayerInFreeCamera(int serverId) => freeCameraActive(serverId);
 
         /// <summary>

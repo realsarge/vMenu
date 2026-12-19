@@ -1485,8 +1485,6 @@ namespace vMenuClient
         {
             if (MainMenu.PermissionsSetupComplete && MainMenu.OnlinePlayersMenu != null && IsAllowed(Permission.OPMenu) && IsAllowed(Permission.OPSpectate))
             {
-                StopSpectatingFreeCamera();
-
                 // When the player dies while spectating, cancel the spectating to prevent an infinite black loading screen.
                 if (GetEntityHealth(Game.PlayerPed.Handle) < 1 && NetworkIsInSpectatorMode())
                 {
@@ -2455,14 +2453,14 @@ namespace vMenuClient
                             gamerTags[serverId] = handle;
                             gamerTagText[serverId] = label;
 
-                            SetMpGamerTagColour(handle, 0, 13);
+                            SetMpGamerTagColour(handle, 0, GetOverheadNameColor(serverId));
                             SetMpGamerTagVisibility(handle, 2, false);
                             SetMpGamerTagVisibility(handle, 6, false);
                             SetMpGamerTagVisibility(handle, 7, false);
                         }
                         else
                         {
-                            SetMpGamerTagColour(gamerTags[serverId], 0, 13);
+                            SetMpGamerTagColour(gamerTags[serverId], 0, GetOverheadNameColor(serverId));
                         }
                     }
                 }
@@ -2472,7 +2470,7 @@ namespace vMenuClient
                     gamerTags.Add(serverId, handle);
                     gamerTagText[serverId] = label;
 
-                    SetMpGamerTagColour(handle, 0, 13);
+                    SetMpGamerTagColour(handle, 0, GetOverheadNameColor(serverId));
                     SetMpGamerTagVisibility(handle, 2, false);
                     SetMpGamerTagVisibility(handle, 6, false);
                     SetMpGamerTagVisibility(handle, 7, false);
@@ -2495,6 +2493,9 @@ namespace vMenuClient
         #endregion
 
         #region Online Player Options Tasks
+        private static int GetOverheadNameColor(int serverId) =>
+            MainMenu.IsPlayerInFreeCamera(serverId) ? 22 : 13;
+
         /// <summary>
         /// Manages online players tasks.
         /// </summary>
@@ -2508,18 +2509,8 @@ namespace vMenuClient
                 {
                     var player = MainMenu.PlayersList.FirstOrDefault(a => a.ServerId == serverId);
 
-                    if (player == null || MainMenu.IsPlayerInFreeCamera(serverId))
+                    if (player == null)
                     {
-                        var playerId = GetPlayerFromServerId(serverId);
-                        if (playerId >= 0)
-                        {
-                            var entityBlip = GetBlipFromEntity(GetPlayerPed(playerId));
-                            if (DoesBlipExist(entityBlip))
-                            {
-                                SetBlipRoute(entityBlip, false);
-                                RemoveBlip(ref entityBlip);
-                            }
-                        }
                         waypointPlayerIdsToRemove.Add(serverId);
                     }
                     else if (player.Character != null)

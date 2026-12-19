@@ -416,12 +416,6 @@ namespace vMenuClient
         /// <param name="inVehicle"></param>
         public static async Task TeleportToPlayer(IPlayer player, bool inVehicle = false)
         {
-            if (MainMenu.IsPlayerInFreeCamera(player.ServerId))
-            {
-                Notify.Error("Игрок в свободной камере.");
-                return;
-            }
-
             // If the player exists.
             if (player.IsActive || player is InfinityPlayer)
             {
@@ -449,11 +443,6 @@ namespace vMenuClient
                         return;
                     }
                     wasActive = false;
-                }
-
-                if (MainMenu.IsPlayerInFreeCamera(player.ServerId))
-                {
-                    return;
                 }
 
                 // Then await the proper loading/teleporting.
@@ -1002,26 +991,8 @@ namespace vMenuClient
 
         #region Spectate function
         private static int currentlySpectatingPlayer = -1;
-
-        internal static void StopSpectatingFreeCamera()
-        {
-            if (currentlySpectatingPlayer >= 0 && NetworkIsInSpectatorMode()
-                && MainMenu.IsPlayerInFreeCamera(GetPlayerServerId(currentlySpectatingPlayer)))
-            {
-                NetworkSetInSpectatorMode(false, 0);
-                currentlySpectatingPlayer = -1;
-                Notify.Error("Игрок перешёл в свободную камеру.");
-            }
-        }
-
         public static async void SpectatePlayer(IPlayer player, bool forceDisable = false)
         {
-            if (!forceDisable && MainMenu.IsPlayerInFreeCamera(player.ServerId))
-            {
-                Notify.Error("Игрок в свободной камере.");
-                return;
-            }
-
             if (forceDisable)
             {
                 NetworkSetInSpectatorMode(false, 0); // disable spectating.
@@ -1034,10 +1005,6 @@ namespace vMenuClient
                 {
                     // get the player position and make a cam to ensure they load in
                     var playerPos = await MainMenu.RequestPlayerCoordinates(player.ServerId);
-                    if (playerPos == Vector3.Zero || MainMenu.IsPlayerInFreeCamera(player.ServerId))
-                    {
-                        return;
-                    }
 
                     DoScreenFadeOut(500);
                     while (IsScreenFadingOut())

@@ -138,17 +138,6 @@ namespace vMenuClient.menus
             var terminal = SanitizeForMenu(ResolveCurrentTerminal(player));
             var row = string.IsNullOrEmpty(terminal) ? name : $"{name} ({terminal})";
 
-            if (MainMenu.CanSeeFreeCameraBadge && MainMenu.IsPlayerInFreeCamera(player.ServerId))
-            {
-                const string badge = " [Камера]";
-                if (row.Length + badge.Length > MaxPlayerListRowLength)
-                {
-                    row = row.Substring(0, MaxPlayerListRowLength - badge.Length - 3).TrimEnd() + "...";
-                }
-
-                return row + badge;
-            }
-
             return FitPlayerListRow(row);
         }
 
@@ -165,7 +154,6 @@ namespace vMenuClient.menus
             };
 
             NameMapClient.RequestSnapshot();
-            BaseScript.TriggerServerEvent("code6_gm:requestSync");
 
             MenuController.AddSubmenu(menu, playerMenu);
 
@@ -233,13 +221,6 @@ namespace vMenuClient.menus
             // handle button presses for the specific player's menu.
             playerMenu.OnItemSelect += async (sender, item, index) =>
             {
-                if ((item == teleport || item == teleportVeh || item == spectate || item == toggleGPS)
-                    && MainMenu.IsPlayerInFreeCamera(currentPlayer.ServerId))
-                {
-                    Notify.Error("Игрок в свободной камере.");
-                    return;
-                }
-
                 // teleport (in vehicle) button
                 if (item == teleport || item == teleportVeh)
                 {
@@ -334,12 +315,7 @@ namespace vMenuClient.menus
                             {
                                 if (!PlayerCoordWaypoints.TryGetValue(currentPlayer.ServerId, out blip))
                                 {
-                                    var targetId = currentPlayer.ServerId;
-                                    var coords = await MainMenu.RequestPlayerCoordinates(targetId);
-                                    if (coords == Vector3.Zero || currentPlayer.ServerId != targetId || MainMenu.IsPlayerInFreeCamera(targetId))
-                                    {
-                                        return;
-                                    }
+                                    var coords = await MainMenu.RequestPlayerCoordinates(currentPlayer.ServerId);
                                     blip = AddBlipForCoord(coords.X, coords.Y, coords.Z);
                                     PlayerCoordWaypoints[currentPlayer.ServerId] = blip;
                                 }

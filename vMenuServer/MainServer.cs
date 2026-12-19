@@ -1184,7 +1184,7 @@ namespace vMenuServer
             {
                 Player targetPlayer = GetPlayerFromServerId(playerId);
 
-                if (targetPlayer is not null && !(GlobalState.Get($"code6:freecam:{playerId}") is bool inCamera && inCamera))
+                if (targetPlayer is not null)
                 {
                     Ped targetPed = targetPlayer.Character;
 
