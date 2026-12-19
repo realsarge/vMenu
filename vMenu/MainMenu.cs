@@ -66,11 +66,23 @@ namespace vMenuClient
         private static string lastMenuHeaderName = string.Empty;
         #endregion
 
+        private static Func<int,bool> freeCameraActive = _ => false;
+        internal static bool CanSeeFreeCameraBadge { get; private set; }
+
+        [EventHandler("code6_gm:cameraBadgeAccess")]
+        private void OnCameraBadgeAccess(bool allowed)
+        {
+            CanSeeFreeCameraBadge = allowed;
+        }
+
+        internal static bool IsPlayerInFreeCamera(int serverId) => freeCameraActive(serverId);
+
         /// <summary>
         /// Constructor.
         /// </summary>
         public MainMenu()
         {
+            freeCameraActive = serverId => GlobalState.Get($"code6:freecam:{serverId}") is bool active && active;
             PlayersList = new NativePlayerList(Players);
             HiddenPlayers.OnUpdated += () =>
             {

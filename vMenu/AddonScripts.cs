@@ -68,7 +68,17 @@ namespace vMenuClient
                 }
                 else if (item == freeCamera)
                 {
-                    LaunchExternalMenu(() => TriggerEvent("CinematicCam:openMenu"));
+                    LaunchExternalMenu(() =>
+                    {
+                        if (GetResourceState("code6_gamemaster") == "started")
+                        {
+                            TriggerEvent("code6_gm:openPublic");
+                        }
+                        else
+                        {
+                            Notify.Error("Свободная камера недоступна.");
+                        }
+                    });
                 }
                 else if (item == trafficMenu)
                 {

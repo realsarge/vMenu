@@ -1485,6 +1485,8 @@ namespace vMenuClient
         {
             if (MainMenu.PermissionsSetupComplete && MainMenu.OnlinePlayersMenu != null && IsAllowed(Permission.OPMenu) && IsAllowed(Permission.OPSpectate))
             {
+                StopSpectatingFreeCamera();
+
                 // When the player dies while spectating, cancel the spectating to prevent an infinite black loading screen.
                 if (GetEntityHealth(Game.PlayerPed.Handle) < 1 && NetworkIsInSpectatorMode())
                 {
@@ -2506,8 +2508,18 @@ namespace vMenuClient
                 {
                     var player = MainMenu.PlayersList.FirstOrDefault(a => a.ServerId == serverId);
 
-                    if (player == null)
+                    if (player == null || MainMenu.IsPlayerInFreeCamera(serverId))
                     {
+                        var playerId = GetPlayerFromServerId(serverId);
+                        if (playerId >= 0)
+                        {
+                            var entityBlip = GetBlipFromEntity(GetPlayerPed(playerId));
+                            if (DoesBlipExist(entityBlip))
+                            {
+                                SetBlipRoute(entityBlip, false);
+                                RemoveBlip(ref entityBlip);
+                            }
+                        }
                         waypointPlayerIdsToRemove.Add(serverId);
                     }
                     else if (player.Character != null)
