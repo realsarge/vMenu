@@ -45,12 +45,6 @@ namespace vMenuClient.menus
             // Create the menu.
             menu = new Menu(Game.Player.Name, "Player Options");
 
-            var takeCharacterPhoto = new MenuItem("Сделать фото персонажа", "Открыть режим съёмки фото для документов.");
-            if (GetResourceState("code6_passportphoto") == "started")
-            {
-                menu.AddMenuItem(takeCharacterPhoto);
-            }
-
             // Create all checkboxes.
             var playerGodModeCheckbox = new MenuCheckboxItem("Godmode", "Makes you invincible.", PlayerGodMode);
             var invisibleCheckbox = new MenuCheckboxItem("Invisible", "Makes you invisible to yourself and others.", PlayerInvisible);
@@ -463,23 +457,10 @@ namespace vMenuClient.menus
             };
 
             // button presses
-            menu.OnItemSelect += async (sender, item, index) =>
+            menu.OnItemSelect += (sender, item, index) =>
             {
-                if (item == takeCharacterPhoto)
-                {
-                    MenuController.CloseAllMenus();
-                    await BaseScript.Delay(150);
-                    if (GetResourceState("code6_passportphoto") == "started")
-                    {
-                        TriggerEvent("code6_passportphoto:open");
-                    }
-                    else
-                    {
-                        Notify.Error("Режим съёмки недоступен.");
-                    }
-                }
                 // Force Stop Scenario button
-                else if (item == stopScenario)
+                if (item == stopScenario)
                 {
                     // Play a new scenario named "forcestop" (this scenario doesn't exist, but the "Play" function checks
                     // for the string "forcestop", if that's provided as th scenario name then it will forcefully clear the player task.

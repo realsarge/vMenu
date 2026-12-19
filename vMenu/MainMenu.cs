@@ -816,6 +816,27 @@ namespace vMenuClient
                 AddMenu(PlayerSubmenu, menu, button);
             }
 
+            if (GetResourceState("code6_passportphoto") == "started")
+            {
+                var takeCharacterPhoto = new MenuItem("Сделать фото персонажа", "Открыть режим съёмки фото для документов.");
+                PlayerSubmenu.AddMenuItem(takeCharacterPhoto);
+                PlayerSubmenu.OnItemSelect += async (sender, item, index) =>
+                {
+                    if (item != takeCharacterPhoto) return;
+
+                    MenuController.CloseAllMenus();
+                    await BaseScript.Delay(150);
+                    if (GetResourceState("code6_passportphoto") == "started")
+                    {
+                        TriggerEvent("code6_passportphoto:open");
+                    }
+                    else
+                    {
+                        Notify.Error("Режим съёмки недоступен.");
+                    }
+                };
+            }
+
             if (IsAllowed(Permission.PAMenu))
             {
                 PlayerAppearanceMenu = new PlayerAppearance();
