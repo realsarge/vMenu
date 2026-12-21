@@ -85,6 +85,27 @@ namespace vMenuClient
 
             return hash.ToString("X");
         }
+
+        private static void DrawVisibilityWarning()
+        {
+            DrawRect(0.5f, 0.135f, 0.96f / GetAspectRatio(false), 0.088f, 56, 13, 23, 235);
+            DrawWarningLine("NoClip: другие игроки видят вас", 0.096f, 0.35f);
+            DrawWarningLine("Для наблюдения используйте vMenu → Online Players", 0.125f, 0.30f);
+            DrawWarningLine("или Scripts → Свободная камера.", 0.148f, 0.30f);
+        }
+
+        private static void DrawWarningLine(string text, float y, float scale)
+        {
+            SetTextFont(0);
+            SetTextScale(0f, scale);
+            SetTextColour(255, 145, 154, 255);
+            SetTextCentre(true);
+            BeginTextCommandDisplayText("STRING");
+            AddTextComponentSubstringPlayerName(text);
+            EndTextCommandDisplayText(0.5f, y);
+            SetTextCentre(false);
+        }
+
         private async Task NoClipHandler()
         {
             if (NoclipActive)
@@ -101,6 +122,8 @@ namespace vMenuClient
             {
                 if (!IsHudHidden())
                 {
+                    if (!IsPauseMenuActive()) DrawVisibilityWarning();
+
                     BeginScaleformMovieMethod(Scale, "CLEAR_ALL");
                     EndScaleformMovieMethod();
 
